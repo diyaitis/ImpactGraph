@@ -1,6 +1,6 @@
 name: ImpactGraph PR review
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 permissions:
   contents: read
@@ -32,6 +32,7 @@ jobs:
           python -m impactgraph.pr_report --diff "$RUNNER_TEMP/impactgraph.patch" --markdown "$RUNNER_TEMP/impactgraph-review.md" --json "$RUNNER_TEMP/impactgraph-report.json"
           cat "$RUNNER_TEMP/impactgraph-review.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Find or update existing ImpactGraph comment
+        if: github.event.pull_request.head.repo.full_name == github.repository
         run: |
           comment_id="$(gh api --paginate "repos/$GH_REPO/issues/$PR_NUMBER/comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- impactgraph-review:v1 -->"))) | .id' | head -n 1)"
           if [ -n "$comment_id" ]; then
