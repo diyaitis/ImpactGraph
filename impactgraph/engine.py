@@ -2,7 +2,7 @@
 import re
 from collections import defaultdict, deque
 
-MAX_NODES = 200
+MAX_NODES = 250  # Demo proposal: expand graph capacity
 MAX_DIFF = 180_000
 
 def parse_diff(diff):
