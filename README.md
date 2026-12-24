@@ -100,9 +100,9 @@ POST body: `{"manifest":{"nodes":[...],"edges":[...]},"diff":"unified diff text"
 
 ## GitHub pull request automation
 
-This repository includes a **GitHub Actions PR review**. Every opened, updated, reopened or ready-for-review PR generates a Markdown impact review, posts or updates a single bot comment, writes a job summary and uploads JSON/Markdown artifacts. It uses the trusted base branch's .impactgraph.json and reads the PR diff only as data. No PR-head source is executed. No API key is needed.
+This repository includes a **GitHub Actions PR review**. Every opened, updated, reopened or ready-for-review PR generates a Markdown impact review, posts or updates a single bot comment for same-repository PRs, writes a job summary and uploads JSON/Markdown artifacts. It uses the trusted base branch's .impactgraph.json and reads the PR diff only as data. No PR-head source is executed. No API key is needed.
 
-To integrate another repository, copy the impactgraph Python package, .github/workflows/impact-review.yml and your architecture manifest into its trusted default branch. If the manifest is absent, a static Python scan of the base checkout is used. New components missing from the base map are flagged as unmapped; update the base manifest deliberately. The workflow uses GitHub's short-lived token scoped to contents:read and pull-requests:write. Verify repository/organization policies permit bot comments.
+To integrate another repository, copy the impactgraph Python package, .github/workflows/impact-review.yml and your architecture manifest into its trusted default branch. If the manifest is absent, a static Python scan of the base checkout is used. New components missing from the base map are flagged as unmapped; update the base manifest deliberately. The workflow uses GitHub's short-lived token scoped to contents:read and pull-requests:write. Fork PRs intentionally skip comments because their tokens are read-only; they still receive a job summary and artifacts. Verify repository/organization policies permit bot comments.
 
 To run the exact PR review locally:
 
