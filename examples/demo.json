@@ -1,0 +1,126 @@
+{
+  "manifest": {
+    "nodes": [
+      {
+        "id": "web",
+        "label": "Web storefront",
+        "kind": "frontend",
+        "criticality": 3,
+        "paths": [
+          "apps/web/"
+        ]
+      },
+      {
+        "id": "gateway",
+        "label": "API gateway",
+        "kind": "gateway",
+        "criticality": 4,
+        "paths": [
+          "services/gateway/"
+        ]
+      },
+      {
+        "id": "orders",
+        "label": "Order service",
+        "kind": "service",
+        "criticality": 5,
+        "paths": [
+          "services/orders/"
+        ]
+      },
+      {
+        "id": "payments",
+        "label": "Payment service",
+        "kind": "service",
+        "criticality": 5,
+        "paths": [
+          "services/payments/"
+        ]
+      },
+      {
+        "id": "inventory",
+        "label": "Inventory service",
+        "kind": "service",
+        "criticality": 3,
+        "paths": [
+          "services/inventory/"
+        ]
+      },
+      {
+        "id": "db",
+        "label": "Orders database",
+        "kind": "database",
+        "criticality": 5,
+        "paths": [
+          "db/migrations/"
+        ]
+      },
+      {
+        "id": "events",
+        "label": "Event worker",
+        "kind": "worker",
+        "criticality": 3,
+        "paths": [
+          "workers/events/"
+        ]
+      },
+      {
+        "id": "analytics",
+        "label": "Analytics",
+        "kind": "service",
+        "criticality": 2,
+        "paths": [
+          "services/analytics/"
+        ]
+      },
+      {
+        "id": "mail",
+        "label": "Email notifier",
+        "kind": "worker",
+        "criticality": 2,
+        "paths": [
+          "workers/mail/"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "source": "web",
+        "target": "gateway"
+      },
+      {
+        "source": "gateway",
+        "target": "orders"
+      },
+      {
+        "source": "gateway",
+        "target": "inventory"
+      },
+      {
+        "source": "orders",
+        "target": "payments"
+      },
+      {
+        "source": "orders",
+        "target": "db"
+      },
+      {
+        "source": "orders",
+        "target": "inventory"
+      },
+      {
+        "source": "events",
+        "target": "orders"
+      },
+      {
+        "source": "analytics",
+        "target": "events"
+      },
+      {
+        "source": "mail",
+        "target": "events"
+      }
+    ]
+  },
+  "diff": "diff --git a/services/payments/charge.py b/services/payments/charge.py\n--- a/services/payments/charge.py\n+++ b/services/payments/charge.py\n@@ -1,3 +1,4 @@\n-def charge(order_id, amount):\n-    return provider.charge(order_id, amount)\n+def charge(order_id, amount, currency):\n+    token = authorize(order_id)\n+    return provider.charge(order_id, amount, currency, token)\ndiff --git a/db/migrations/014.sql b/db/migrations/014.sql\n--- /dev/null\n+++ b/db/migrations/014.sql\n@@ -0,0 +1,2 @@\n+ALTER TABLE orders ADD COLUMN currency TEXT;\n+ALTER TABLE orders ADD COLUMN payment_status TEXT;\n"
+}

@@ -1,0 +1,29 @@
+{
+  "nodes": [
+    {"id":"dashboard","label":"Web dashboard","kind":"frontend","criticality":3,"paths":["static/"]},
+    {"id":"http-api","label":"HTTP API","kind":"gateway","criticality":4,"paths":["impactgraph/server.py"]},
+    {"id":"analysis","label":"Impact engine","kind":"service","criticality":5,"paths":["impactgraph/engine.py"]},
+    {"id":"model","label":"AI explanation","kind":"service","criticality":3,"paths":["impactgraph/ai.py"]},
+    {"id":"scanner","label":"Dependency scanner","kind":"service","criticality":3,"paths":["impactgraph/scan.py"]},
+    {"id":"pr-review","label":"PR review reporter","kind":"worker","criticality":4,"paths":["impactgraph/pr_report.py",".github/workflows/impact-review.yml"]},
+    {"id":"ci","label":"Test harness","kind":"worker","criticality":2,"paths":["tests/",".github/workflows/ci.yml"]},
+    {"id":"container","label":"Container runtime","kind":"deployment","criticality":3,"paths":["Dockerfile",".dockerignore"]},
+    {"id":"docs","label":"Documentation","kind":"documentation","criticality":1,"paths":["README.md","examples/"]},
+    {"id":"architecture","label":"Architecture manifest","kind":"configuration","criticality":3,"paths":[".impactgraph.json"]}
+  ],
+  "edges": [
+    {"source":"dashboard","target":"http-api"},
+    {"source":"http-api","target":"analysis"},
+    {"source":"http-api","target":"model"},
+    {"source":"scanner","target":"analysis"},
+    {"source":"pr-review","target":"analysis"},
+    {"source":"pr-review","target":"scanner"},
+    {"source":"pr-review","target":"model"},
+    {"source":"pr-review","target":"architecture"},
+    {"source":"ci","target":"http-api"},
+    {"source":"ci","target":"analysis"},
+    {"source":"ci","target":"pr-review"},
+    {"source":"container","target":"http-api"},
+    {"source":"container","target":"dashboard"}
+  ]
+}

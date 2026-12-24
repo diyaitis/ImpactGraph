@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ImpactGraph — Change intelligence</title><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <a class="brand" href="/"><span class="logo">✳</span><span>ImpactGraph<small>CHANGE INTELLIGENCE</small></span></a>
+  <div class="nav-label">WORKSPACE</div>
+  <button class="nav active" data-page="overview"><span>◈</span> Impact overview</button>
+  <button class="nav" data-page="input"><span>⌘</span> Change input</button>
+  <button class="nav" data-page="review"><span>☷</span> Review plan</button>
+  <div class="sidebar-bottom"><div class="status"><i></i> Local analysis engine</div><small>No repository code is executed.</small><div class="version">IMPACTGRAPH / v1.0</div></div>
+</aside>
+<main>
+<header><div class="crumb">Workspace <span>/</span> <strong id="crumb">Impact overview</strong></div><button id="load-demo" class="button ghost">Load demo</button><button id="export" class="button primary" disabled>↓ Export report</button></header>
+<div class="content">
+<section id="overview" class="page">
+  <div class="heading"><div><div class="eyebrow"><i></i> PULL REQUEST INTELLIGENCE</div><h1>Know what breaks<br>before you merge<span>.</span></h1><p>Trace code changes through your architecture and review the evidence behind each potential impact.</p></div><button class="button outline" data-go="input">＋ New analysis</button></div>
+  <div id="error" class="error" role="alert" hidden></div>
+  <div class="metrics">
+    <article><div class="metric-name">Changed files <span>±</span></div><strong id="metric-files">—</strong><small>From your Git diff</small></article>
+    <article><div class="metric-name">Affected components <span>◈</span></div><strong id="metric-affected">—</strong><small id="metric-direct">Direct + downstream</small></article>
+    <article><div class="metric-name">High priority <span>!</span></div><strong class="coral" id="metric-high">—</strong><small>Components to review first</small></article>
+    <article><div class="metric-name">Max risk score <span>↗</span></div><strong id="metric-risk">—</strong><small>Heuristic · not probability</small></article>
+  </div>
+  <div class="main-grid">
+    <article class="panel graph-panel"><div class="panel-head"><div><h2>Dependency impact</h2><p>Select a component to inspect its evidence.</p></div><span class="pill">Consumer → provider</span></div>
+      <div class="graph-wrap"><svg id="graph" role="img" aria-label="Component dependency graph" viewBox="0 0 760 390"></svg></div>
+      <div class="legend"><span><i class="dot direct"></i> Direct change</span><span><i class="dot indirect"></i> Downstream impact</span><span><i class="dot safe"></i> No mapped impact</span></div>
+    </article>
+    <article class="panel detail-panel"><div class="panel-head"><h2>Evidence inspector</h2><span class="pill">TRACE</span></div><div id="details" class="details"><p>Select a node.</p></div></article>
+  </div>
+  <div class="lower-grid">
+    <article class="panel"><div class="panel-head"><div><h2>Review priorities</h2><p>Ranked by explainable impact score.</p></div><button class="link" data-go="review">Full review →</button></div><div id="priorities"></div></article>
+    <article class="panel"><div class="panel-head"><div><h2>Investigation brief</h2><p id="brief-mode">Local evidence summary</p></div><span class="spark">✳</span></div><div class="brief" id="brief">Run an analysis to get started.</div><button class="link" data-go="input">Configure AI explanation →</button></article>
+  </div>
+</section>
+<section id="input" class="page" hidden>
+  <div class="heading"><div><div class="eyebrow"><i></i> ANALYSIS CONFIGURATION</div><h1>Map your change<span>.</span></h1><p>Paste a unified Git diff and describe service dependencies. No credentials or repository execution required.</p></div></div>
+  <div class="input-grid"><article class="panel editor"><h2>01 / Dependency manifest</h2><p>Each edge connects a consumer to its provider. Paths ending in a slash match a directory.</p><label for="manifest">Manifest JSON</label><textarea id="manifest" spellcheck="false"></textarea><label class="file">Load JSON file<input id="manifest-file" type="file" accept=".json,application/json"></label></article>
+  <article class="panel editor"><h2>02 / Unified diff</h2><p>Use <code>git diff main...HEAD</code> or a saved patch. Deletions and additions are mapped automatically.</p><label for="diff">Git diff</label><textarea id="diff" spellcheck="false"></textarea><label class="file">Load patch file<input id="diff-file" type="file" accept=".diff,.patch,.txt"></label></article></div>
+  <article class="panel run-panel"><div><h2>AI-assisted explanation</h2><p>Optional. Sends component IDs, risk scores, signal names and dependency chains to the configured OpenAI model. Raw diff is never sent.</p><label class="check"><input type="checkbox" id="ai"> I allow sending this analysis metadata to the model.</label><small id="ai-status"></small></div><button id="run" class="button primary">Run impact analysis →</button></article>
+  <p id="input-error" class="error" role="alert" hidden></p>
+</section>
+<section id="review" class="page" hidden>
+  <div class="heading"><div><div class="eyebrow"><i></i> MERGE READINESS</div><h1>Review what matters<span>.</span></h1><p>Turn potential impacts into a focused review checklist. Check items as you validate them.</p></div><div class="pill" id="review-count">0 / 0 reviewed</div></div>
+  <article class="panel"><div class="panel-head"><h2>Recommended validation</h2></div><div id="test-list"></div></article>
+  <article class="panel notes"><h2>Coverage gaps & limitations</h2><div id="gaps"></div></article>
+</section>
+<footer>ImpactGraph · Evidence-first change analysis <span>Built for engineers, not guesses.</span></footer>
+</div>
+</main></div><script src="/app.js" defer></script></body></html>

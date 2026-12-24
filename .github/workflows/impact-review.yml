@@ -1,0 +1,47 @@
+name: ImpactGraph PR review
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: write
+concurrency:
+  group: impactgraph-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      # Security boundary: checkout ONLY trusted base SHA. Never run PR-head code.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Retrieve PR diff as data
+        run: gh pr diff "$PR_NUMBER" --repo "$GH_REPO" > "$RUNNER_TEMP/impactgraph.patch"
+      - name: Analyze and render review
+        run: |
+          python -m impactgraph.pr_report --diff "$RUNNER_TEMP/impactgraph.patch" --markdown "$RUNNER_TEMP/impactgraph-review.md" --json "$RUNNER_TEMP/impactgraph-report.json"
+          cat "$RUNNER_TEMP/impactgraph-review.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Find or update existing ImpactGraph comment
+        run: |
+          comment_id="$(gh api --paginate "repos/$GH_REPO/issues/$PR_NUMBER/comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- impactgraph-review:v1 -->"))) | .id' | head -n 1)"
+          if [ -n "$comment_id" ]; then
+            gh api --method PATCH "repos/$GH_REPO/issues/comments/$comment_id" -F "body=@$RUNNER_TEMP/impactgraph-review.md" --silent
+          else
+            gh pr comment "$PR_NUMBER" --repo "$GH_REPO" --body-file "$RUNNER_TEMP/impactgraph-review.md"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: impactgraph-review
+          path: |
+            ${{ runner.temp }}/impactgraph-report.json
+            ${{ runner.temp }}/impactgraph-review.md
